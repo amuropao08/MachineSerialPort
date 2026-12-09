@@ -11,7 +11,7 @@
         Closing="Window_Closing"
         FocusManager.FocusedElement="{Binding ElementName=txtOrderNo}"
         Loaded="Window_Loaded"
-        Title="Leather Measurement" Height="800" Width="1340">
+        Title="Leather Measurement" Height="900" Width="1340">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
@@ -61,6 +61,7 @@
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="10"/>
+                <RowDefinition Height="35"/>
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="35"/>
@@ -122,6 +123,7 @@
         Grid.Column="0"
         IsEnabled="{Binding IsReadyToSearchOrder}"
         local:FocusHelper.IsFocused="{Binding IsFocused}"
+                    local:DigitsOnlyHelper.DigitsOnly="True"
         MaxLength="12"
         x:Name="txtOrderNo"
         Text="{
@@ -325,12 +327,6 @@
                 <TextBox Grid.Column="10" IsReadOnly="True" Text="{Binding OrderQty.Remaining, StringFormat=N3}" />
             </Grid>
             
-            <!--Row 8 Col 1-->
-            <TextBlock Grid.Row="7" Grid.Column="0" HorizontalAlignment="Right" Text="Color Article" VerticalAlignment="Center" />
-
-            <!--Row 8 Col 3-->
-            <TextBox Grid.Row="7" Grid.Column="2" IsReadOnly="True" Text="{Binding ColorArticle}" />
-            
             <!--Row 7 Col 5-->
             <TextBlock Grid.Row="6" Grid.Column="4" HorizontalAlignment="Right" Text="Leather Area" VerticalAlignment="Center" />
 
@@ -339,7 +335,7 @@
     AutoGenerateColumns="False"
     CanUserAddRows="False"
     Grid.Row="6"
-    Grid.RowSpan="13"
+    Grid.RowSpan="14"
     Grid.Column="6"
     HorizontalAlignment="Left"
     ItemsSource="{Binding Leather}"
@@ -411,7 +407,7 @@
             <DataGrid
     AutoGenerateColumns="False"
     CanUserAddRows="False"
-    Grid.RowSpan="11"
+    Grid.RowSpan="12"
     Grid.Row="6"
     Grid.Column="10"
     ItemsSource="{Binding PackingLeather}"
@@ -445,6 +441,12 @@
                     </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
+
+            <!--Row 8 Col 1-->
+            <TextBlock Grid.Row="7" Grid.Column="0" HorizontalAlignment="Right" Text="Color Article" VerticalAlignment="Center" />
+
+            <!--Row 8 Col 3-->
+            <TextBox Grid.Row="7" Grid.Column="2" IsReadOnly="True" Text="{Binding ColorArticle}" />
 
             <!--Row 9 Col 1-->
             <TextBlock Grid.Row="8" Grid.Column="0" HorizontalAlignment="Right" Text="Operation" VerticalAlignment="Center" />
@@ -603,12 +605,42 @@ VerticalAlignment="Center">
                     </CheckBox.Style>
                 </CheckBox>
             </Grid>
+            
+            <!--Row 16 Col 1-->
+            <TextBlock Grid.Row="15" Grid.Column="0" HorizontalAlignment="Right" Text="SO No." VerticalAlignment="Center"/>
 
-            <!--Row 17 Col 9-->
+            <!--Row 16 Col 3-->
+            <Grid Grid.Row="15" Grid.Column="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="25"/>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="75"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+         local:DigitsOnlyHelper.DigitsOnly="True"
+         local:ExactLengthHelper.ExactLength="10"
+         local:ExactLengthHelper.LengthMessage="SO No. must be exactly {0} digits"
+                         IsEnabled="{Binding IsReadyToEditSettings}"
+         Text="{Binding SoNo, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="SO Item No." VerticalAlignment="Center"/>
+
+                <TextBox Grid.Column="4"
+         local:DigitsOnlyHelper.DigitsOnly="True"
+         MaxLength="6"
+                         IsEnabled="{Binding IsReadyToEditSettings}"
+         Text="{Binding SoINo, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+
+            <!--Row 18 Col 9-->
             <Button x:Name="DeleteDataButton"
                     Command="{Binding DeleteItemCommand}"
                     Grid.Column="8"
-                    Grid.Row="16"
+                    Grid.Row="17"
                     HorizontalAlignment="Center"
                     IsEnabled="{Binding CanProcessData}"
                     VerticalAlignment="Bottom">
@@ -618,8 +650,8 @@ VerticalAlignment="Center">
                 </StackPanel>
             </Button>
 
-            <!--Row 17 Col 3-->
-            <Grid Grid.Row="16" Grid.Column="2">
+            <!--Row 18 Col 3-->
+            <Grid Grid.Row="17" Grid.Column="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -678,8 +710,8 @@ VerticalAlignment="Center">
                 </Button>
             </Grid>
 
-            <!--Row 19 Col 3-->
-            <Grid Grid.Row="18" Grid.Column="2">
+            <!--Row 20 Col 3-->
+            <Grid Grid.Row="19" Grid.Column="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -715,14 +747,14 @@ VerticalAlignment="Center">
                 </Button>
             </Grid>
 
-            <!--Row 19 Col 9-->
-            <TextBlock Grid.Column="8" Grid.Row="18" HorizontalAlignment="Right" Text="Total" VerticalAlignment="Center" Visibility="{Binding IsPacking, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            <!--Row 20 Col 9-->
+            <TextBlock Grid.Column="8" Grid.Row="19" HorizontalAlignment="Right" Text="Total" VerticalAlignment="Center" Visibility="{Binding IsPacking, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-            <!--Row 19 Col 11-->
-            <TextBox x:Name="txtPackingTotalArea" Grid.Column="10" Grid.Row="18" HorizontalContentAlignment="Right" IsReadOnly="True" Text="{Binding TxtPackingTotalArea}" Visibility="{Binding IsPacking, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <!--Row 20 Col 11-->
+            <TextBox x:Name="txtPackingTotalArea" Grid.Column="10" Grid.Row="19" HorizontalContentAlignment="Right" IsReadOnly="True" Text="{Binding TxtPackingTotalArea}" Visibility="{Binding IsPacking, Converter={StaticResource BoolToVisibilityConverter}}" />
             
-            <!--Row 21 Col 3-->
-            <Grid Grid.Row="20" Grid.Column="2">
+            <!--Row 22 Col 3-->
+            <Grid Grid.Row="21" Grid.Column="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -752,14 +784,14 @@ VerticalAlignment="Center">
                 </Button>
             </Grid>
 
-            <!--Row 21 Col 5-->
-            <TextBlock Grid.Row="20" Grid.Column="4" HorizontalAlignment="Right" Text="Total" VerticalAlignment="Center"/>
+            <!--Row 22 Col 5-->
+            <TextBlock Grid.Row="21" Grid.Column="4" HorizontalAlignment="Right" Text="Total" VerticalAlignment="Center"/>
 
-            <!--Row 21 Col 7-->
-            <TextBox x:Name="txtTotalArea" Grid.Row="20" Grid.Column="6" HorizontalContentAlignment="Right" IsReadOnly="True" Text="{Binding TxtTotalArea}" />
+            <!--Row 22 Col 7-->
+            <TextBox x:Name="txtTotalArea" Grid.Row="21" Grid.Column="6" HorizontalContentAlignment="Right" IsReadOnly="True" Text="{Binding TxtTotalArea}" />
             
-            <!--Row 21 Col 11-->
-            <Grid Grid.Row="20" Grid.Column="10">
+            <!--Row 22 Col 11-->
+            <Grid Grid.Row="21" Grid.Column="10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -780,8 +812,8 @@ VerticalAlignment="Center">
                 </Button>
             </Grid>
 
-            <!--Row 23 Col 1-->
-            <StatusBar Grid.Column="0" Grid.ColumnSpan="12" Grid.Row="22">
+            <!--Row 24 Col 1-->
+            <StatusBar Grid.Column="0" Grid.ColumnSpan="12" Grid.Row="23">
                 <StatusBarItem>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="DatabaseSync" Width="14" Height="14" VerticalAlignment="Center" Foreground="Gray"/>
@@ -820,7 +852,7 @@ VerticalAlignment="Center">
             <!--Progress Bar-->
             <Border Grid.Row="0" 
     Grid.Column="0" 
-    Grid.RowSpan="23" 
+    Grid.RowSpan="24" 
     Grid.ColumnSpan="12"
     Background="#A0FFFFFF" 
     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">

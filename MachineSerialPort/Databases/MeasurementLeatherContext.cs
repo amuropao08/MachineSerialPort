@@ -8,6 +8,7 @@ namespace MachineSerialPort.Databases
         public DbSet<MsData> MsDatas { get; set; }
         public DbSet<MsMatDoc> MsMatDocs { get; set; }
         public DbSet<MsSummary> MsSummaries { get; set; }
+        public DbSet<PackingRunningNumber> PackingRunningNumbers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -15,6 +16,7 @@ namespace MachineSerialPort.Databases
             modelBuilder.Entity<MsSummary>().ToTable("MsSummary").HasKey(s => s.MsId);
             modelBuilder.Entity<MsMatDoc>().ToTable("MsMatDoc").HasKey(m => m.MsMdId);
             modelBuilder.Entity<MsData>().ToTable("MsData").HasKey(d => d.MsDId);
+            modelBuilder.Entity<PackingRunningNumber>().ToTable("PackingRunningNumber").HasKey(p => p.PrefixNo);
 
             // 2. Relationship: Summary -> MatDoc
             modelBuilder.Entity<MsMatDoc>()

@@ -11,6 +11,7 @@ namespace MachineSerialPort
     public class RecoverySession
     {
         public int MsId { get; set; } = 0;
+        public int MsMdId { get; set; } = 0;
         public string OrderNo { get; set; } = string.Empty;
         public string MsDate { get; set; } = string.Empty;
         public string MsTime { get; set; } = string.Empty;
@@ -25,6 +26,9 @@ namespace MachineSerialPort
         public string NgReason { get; set; } = string.Empty;
         public string Packaging { get; set; } = string.Empty;
         public bool PackingSelected { get; set; } = true;
+        public string SoNo { get; set; } = string.Empty;
+        public string SoINo { get; set; } = string.Empty;
+        public string PackingNo { get; set; } = string.Empty;
 
         public int CurrentGroupNumber { get; set; } = 1;
         public decimal TotalAreaSum { get; set; } = 0;

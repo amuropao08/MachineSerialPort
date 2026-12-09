@@ -4959,43 +4959,51 @@ namespace SapMigo
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=3)]
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
-        public string I_QA_GRADE;
+        public string I_PKG_NO;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=4)]
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
-        public string I_TEST;
+        public string I_PK_NO;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=5)]
-        [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
-        [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo.BAPI_CORU_RETURN[] T_DR;
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        public string I_QA_GRADE;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=6)]
-        [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
-        [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo.BAPIPAREX[] T_EXT;
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        public string I_TEST;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=7)]
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo.BAPI2017_GM_ITEM_CREATE[] T_GM_IT;
+        public SapMigo.BAPI_CORU_RETURN[] T_DR;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=8)]
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo._CWM_BAPI2017_GM_ITEM_CREATE[] T_GM_IT_CWM;
+        public SapMigo.BAPIPAREX[] T_EXT;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=9)]
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo.BAPIRET2[] T_RT;
+        public SapMigo.BAPI2017_GM_ITEM_CREATE[] T_GM_IT;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=10)]
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
-        public SapMigo.BAPIRET2[] T_RT_BATCH;
+        public SapMigo._CWM_BAPI2017_GM_ITEM_CREATE[] T_GM_IT_CWM;
         
         [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=11)]
+        [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
+        public SapMigo.BAPIRET2[] T_RT;
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=12)]
+        [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
+        public SapMigo.BAPIRET2[] T_RT_BATCH;
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", Order=13)]
         [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=false)]
         public SapMigo.BAPI_PP_TIMETICKET[] T_TT;
@@ -5004,11 +5012,13 @@ namespace SapMigo
         {
         }
         
-        public Z_BAPI_MIGORequest(SapMigo.BAPI2017_GM_CODE I_GM_CODE, SapMigo.BAPI2017_GM_HEAD_01 I_GM_HD, string I_NG_REASON, string I_QA_GRADE, string I_TEST, SapMigo.BAPI_CORU_RETURN[] T_DR, SapMigo.BAPIPAREX[] T_EXT, SapMigo.BAPI2017_GM_ITEM_CREATE[] T_GM_IT, SapMigo._CWM_BAPI2017_GM_ITEM_CREATE[] T_GM_IT_CWM, SapMigo.BAPIRET2[] T_RT, SapMigo.BAPIRET2[] T_RT_BATCH, SapMigo.BAPI_PP_TIMETICKET[] T_TT)
+        public Z_BAPI_MIGORequest(SapMigo.BAPI2017_GM_CODE I_GM_CODE, SapMigo.BAPI2017_GM_HEAD_01 I_GM_HD, string I_NG_REASON, string I_PKG_NO, string I_PK_NO, string I_QA_GRADE, string I_TEST, SapMigo.BAPI_CORU_RETURN[] T_DR, SapMigo.BAPIPAREX[] T_EXT, SapMigo.BAPI2017_GM_ITEM_CREATE[] T_GM_IT, SapMigo._CWM_BAPI2017_GM_ITEM_CREATE[] T_GM_IT_CWM, SapMigo.BAPIRET2[] T_RT, SapMigo.BAPIRET2[] T_RT_BATCH, SapMigo.BAPI_PP_TIMETICKET[] T_TT)
         {
             this.I_GM_CODE = I_GM_CODE;
             this.I_GM_HD = I_GM_HD;
             this.I_NG_REASON = I_NG_REASON;
+            this.I_PKG_NO = I_PKG_NO;
+            this.I_PK_NO = I_PK_NO;
             this.I_QA_GRADE = I_QA_GRADE;
             this.I_TEST = I_TEST;
             this.T_DR = T_DR;
@@ -5108,34 +5118,6 @@ namespace SapMigo
     public partial class Z_BAPI_MIGOClient : System.ServiceModel.ClientBase<SapMigo.Z_BAPI_MIGO>, SapMigo.Z_BAPI_MIGO
     {
         
-        /// <summary>
-        /// Implement this partial method to configure the service endpoint.
-        /// </summary>
-        /// <param name="serviceEndpoint">The endpoint to configure</param>
-        /// <param name="clientCredentials">The client credentials</param>
-        static partial void ConfigureEndpoint(System.ServiceModel.Description.ServiceEndpoint serviceEndpoint, System.ServiceModel.Description.ClientCredentials clientCredentials);
-        
-        public Z_BAPI_MIGOClient(EndpointConfiguration endpointConfiguration) : 
-                base(Z_BAPI_MIGOClient.GetBindingForEndpoint(endpointConfiguration), Z_BAPI_MIGOClient.GetEndpointAddress(endpointConfiguration))
-        {
-            this.Endpoint.Name = endpointConfiguration.ToString();
-            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
-        }
-        
-        public Z_BAPI_MIGOClient(EndpointConfiguration endpointConfiguration, string remoteAddress) : 
-                base(Z_BAPI_MIGOClient.GetBindingForEndpoint(endpointConfiguration), new System.ServiceModel.EndpointAddress(remoteAddress))
-        {
-            this.Endpoint.Name = endpointConfiguration.ToString();
-            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
-        }
-        
-        public Z_BAPI_MIGOClient(EndpointConfiguration endpointConfiguration, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(Z_BAPI_MIGOClient.GetBindingForEndpoint(endpointConfiguration), remoteAddress)
-        {
-            this.Endpoint.Name = endpointConfiguration.ToString();
-            ConfigureEndpoint(this.Endpoint, this.ClientCredentials);
-        }
-        
         public Z_BAPI_MIGOClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
                 base(binding, remoteAddress)
         {
@@ -5157,55 +5139,5 @@ namespace SapMigo
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
         }
         #endif
-        
-        private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
-        {
-            if ((endpointConfiguration == EndpointConfiguration.Z_BAPI_MIGO))
-            {
-                System.ServiceModel.BasicHttpBinding result = new System.ServiceModel.BasicHttpBinding();
-                result.MaxBufferSize = int.MaxValue;
-                result.ReaderQuotas = System.Xml.XmlDictionaryReaderQuotas.Max;
-                result.MaxReceivedMessageSize = int.MaxValue;
-                result.AllowCookies = true;
-                return result;
-            }
-            if ((endpointConfiguration == EndpointConfiguration.Z_BAPI_MIGO_soap12))
-            {
-                System.ServiceModel.Channels.CustomBinding result = new System.ServiceModel.Channels.CustomBinding();
-                System.ServiceModel.Channels.TextMessageEncodingBindingElement textBindingElement = new System.ServiceModel.Channels.TextMessageEncodingBindingElement();
-                textBindingElement.MessageVersion = System.ServiceModel.Channels.MessageVersion.CreateVersion(System.ServiceModel.EnvelopeVersion.Soap12, System.ServiceModel.Channels.AddressingVersion.None);
-                result.Elements.Add(textBindingElement);
-                System.ServiceModel.Channels.HttpTransportBindingElement httpBindingElement = new System.ServiceModel.Channels.HttpTransportBindingElement();
-                httpBindingElement.AllowCookies = true;
-                httpBindingElement.MaxBufferSize = int.MaxValue;
-                httpBindingElement.MaxReceivedMessageSize = int.MaxValue;
-                result.Elements.Add(httpBindingElement);
-                return result;
-            }
-            throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
-        }
-        
-        private static System.ServiceModel.EndpointAddress GetEndpointAddress(EndpointConfiguration endpointConfiguration)
-        {
-            if ((endpointConfiguration == EndpointConfiguration.Z_BAPI_MIGO))
-            {
-                return new System.ServiceModel.EndpointAddress("http://ihl-prd02.interhides.com:8000/sap/bc/srt/rfc/sap/z_bapi_migo/900/z_bapi_mi" +
-                        "go/z_bapi_migo");
-            }
-            if ((endpointConfiguration == EndpointConfiguration.Z_BAPI_MIGO_soap12))
-            {
-                return new System.ServiceModel.EndpointAddress("http://ihl-prd02.interhides.com:8000/sap/bc/srt/rfc/sap/z_bapi_migo/900/z_bapi_mi" +
-                        "go/z_bapi_migo");
-            }
-            throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
-        }
-        
-        public enum EndpointConfiguration
-        {
-            
-            Z_BAPI_MIGO,
-            
-            Z_BAPI_MIGO_soap12,
-        }
     }
 }

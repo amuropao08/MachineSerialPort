@@ -5,6 +5,7 @@ using MachineSerialPort.Helpers;
 using MachineSerialPort.PDF;
 using MaterialDesignThemes.Wpf;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SapGtMtClAt;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -53,6 +54,7 @@ namespace MachineSerialPort
             AddEndpoint(host, client, "z_get_hu_info");
             AddEndpoint(host, client, "z_get_mat_col_art");
             AddEndpoint(host, client, "z_get_order_grade_total");
+            AddEndpoint(host, client, "z_get_packing_label");
             AddEndpoint(host, client, "z_ws_cal_activities");
         }
 
@@ -283,9 +285,60 @@ namespace MachineSerialPort
             return result;
         }
 
+        public async Task<string> GetNextPackingNoAsync()
+        {
+            using var context = _measurementLeatherFactory.CreateDbContext();
+            context.Database.SetCommandTimeout(15);
+
+            // ใช้ CultureInfo.InvariantCulture เพื่อให้ได้ปี ค.ศ. (yyMMdd) เสมอ
+            string prefix = DateTime.Now.ToString("yyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+            int nextNo = 1;
+
+            var sqlUpsert = @"
+        MERGE INTO PackingRunningNumber WITH (UPDLOCK, HOLDLOCK) AS Target
+        USING (SELECT @PrefixNo AS PrefixNo) AS Source
+        ON Target.PrefixNo = Source.PrefixNo
+        WHEN MATCHED THEN
+            UPDATE SET LatestNo = Target.LatestNo + 1
+        WHEN NOT MATCHED THEN
+            INSERT (PrefixNo, LatestNo) VALUES (Source.PrefixNo, 1);
+            
+        SELECT LatestNo FROM PackingRunningNumber WHERE PrefixNo = @PrefixNo;";
+
+            var prefixParam = new Microsoft.Data.SqlClient.SqlParameter("@PrefixNo", prefix);
+
+            using (var command = context.Database.GetDbConnection().CreateCommand())
+            {
+                command.CommandText = sqlUpsert;
+                command.Parameters.Add(prefixParam);
+
+                var connection = command.Connection;
+                if (connection != null)
+                {
+                    if (connection.State != System.Data.ConnectionState.Open)
+                    {
+                        await connection.OpenAsync();
+                    }
+
+                    var result = await command.ExecuteScalarAsync();
+                    if (result != null)
+                    {
+                        nextNo = Convert.ToInt32(result);
+                    }
+                }
+                else
+                {
+                    throw new InvalidOperationException("Database connection is null.");
+                }
+            }
+
+            // คืนค่ารูปแบบ YYMMDDNNNN เช่น "2611130001"
+            return $"{prefix}{nextNo:D4}";
+        }
+
         public async Task SaveToSql(MsSummary? summary, MsMatDoc matDoc, List<MsData> measurements, int existingId = 0)
         {
-            using var context = _measurementLeatherFactory.CreateDbContext(); // ← สด ใหม่ ทุกครั้ง!
+            using var context = _measurementLeatherFactory.CreateDbContext();
 
             matDoc.Details = measurements;
 
@@ -308,6 +361,7 @@ namespace MachineSerialPort
 
             await context.SaveChangesAsync();
         }
+
 
         public ReturnResult GetRfcPwd()
         {

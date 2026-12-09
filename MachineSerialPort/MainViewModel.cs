@@ -1,55 +1,36 @@
 ﻿using Azure;
 using MachineSerialPort.Connected_Services;
-using MachineSerialPort.Databases;
 using MachineSerialPort.Databases.Tables;
 using MachineSerialPort.Helpers;
 using MachineSerialPort.Models;
 using MachineSerialPort.PDF;
 using MachineSerialPort.Services;
 using MaterialDesignThemes.Wpf;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using MigraDoc.DocumentObjectModel;
-using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
-using MimeKit;
-using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
 using PdfSharp.Quality;
 using SapChkMsOp;
 using SapGtHuIf;
 using SapGtMtClAt;
+using SapGtPkLb;
 using SapMigo;
 using SapOdGrdTt;
 using SapRtAct;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.IO.Ports;
-using System.Linq;
-using System.Reflection;
-using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
 using System.ServiceModel;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input; // For ICommand
 using System.Windows.Media;
-using System.Windows.Media.Media3D;
 using System.Windows.Threading;
-using System.Xml;
-using static MachineSerialPort.Constants;
-using static MaterialDesignThemes.Wpf.Theme.ToolBar;
+using static MachineSerialPort.Services.SatoPrinterService;
 using BAPI_CORU_RETURN = SapMigo.BAPI_CORU_RETURN;
-//using BAPI_PP_TIMETICKET = SapOdCf.BAPI_PP_TIMETICKET;
 using BAPI_PP_TIMETICKET = SapMigo.BAPI_PP_TIMETICKET;
 using BAPI2017_GM_ITEM_CREATE = SapMigo.BAPI2017_GM_ITEM_CREATE;
 using ZSTPDITEM = SapChkMsOp.ZSTPDITEM;
@@ -59,10 +40,6 @@ namespace MachineSerialPort
     public class MainViewModel : INotifyPropertyChanged
     {
         Dictionary<string, string> arraySapEndpoint = new Dictionary<string, string>();
-
-        //private bool _hasSavedSuccessfully = false;
-        //bool _isPackingPrinted = false;
-        //private bool _isStopped = false;
 
         public int CurrentGroup = 1; // Start at Group 1
 
@@ -101,11 +78,7 @@ namespace MachineSerialPort
         private string _startTime = string.Empty;
         public string StartTime { get => _startTime; set { _startTime = value; OnPropertyChanged(); } }
 
-        //private string returnResult;
         public string? sapPass;
-        //private string sapUser = "IHL_RFC";
-
-        //public DbSet<Rfc_pass> Rfc_pass { get; set; }
 
         public ReturnResult rtnRst = new();
 
@@ -202,6 +175,41 @@ namespace MachineSerialPort
             get => _reprintOrderNo;
             set => SetProperty(ref _reprintOrderNo, value);
         }
+
+        private string _soNo = string.Empty;
+        public string SoNo
+        {
+            get => _soNo;
+            set
+            {
+                if (SetProperty(ref _soNo, value ?? string.Empty))
+                    OnPropertyChanged(nameof(IsSoNoValid));
+            }
+        }
+
+        // ถูกต้องเมื่อเป็นเลข 0-9 จำนวน 10 หลักพอดี
+        public bool IsSoNoValid => _soNo.Length == 10 && _soNo.All(c => c >= '0' && c <= '9');
+
+        private string _soINo = string.Empty;
+        public string SoINo
+        {
+            get => _soINo;
+            set
+            {
+                if (SetProperty(ref _soINo, value ?? string.Empty))
+                {
+                    OnPropertyChanged(nameof(IsSoINoValid));
+                    OnPropertyChanged(nameof(SoINoPadded));
+                }
+            }
+        }
+
+        // ถูกต้องเมื่อเป็นเลข 0-9 อย่างน้อย 1 หลัก และไม่เกิน 6 หลัก
+        public bool IsSoINoValid =>
+            _soINo.Length >= 1 && _soINo.Length <= 6 && _soINo.All(c => c >= '0' && c <= '9');
+
+        // ค่าสำหรับส่งให้ SAP: เติม 0 ข้างหน้าให้ครบ 6 หลัก (เช่น "10" -> "000010")
+        public string SoINoPadded => IsSoINoValid ? _soINo.PadLeft(6, '0') : string.Empty;
 
         private bool _isAllSelected;
         public bool IsAllSelected
@@ -313,47 +321,6 @@ namespace MachineSerialPort
                 OnPropertyChanged(nameof(IsPacking));
             }
         }
-        //public bool IsPacking
-        //{
-        //    get => _isPacking;
-        //    set
-        //    {
-        //        // 1. If the value is the same, do nothing
-        //        if (_isPacking == value) return;
-
-        //        // 2. If the user is UNCHECKING (changing from true to false)
-        //        if (_isPacking == true && value == false && PackingLeather?.Count > 0 && !IsBusy)
-        //        {
-        //            var result = MessageBox.Show(
-        //                "Unchecking this will clear all current rows. Are you sure?",
-        //                "Confirm Clear",
-        //                MessageBoxButton.YesNo,
-        //                MessageBoxImage.Warning);
-
-        //            if (result == MessageBoxResult.No)
-        //            {
-        //                // Revert the value and exit (don't clear data)
-        //                OnPropertyChanged(nameof(IsPacking));
-        //                return;
-        //            }
-        //        }
-
-        //        // 3. Proceed with the change
-        //        _isPacking = value;
-        //        OnPropertyChanged(nameof(IsPacking));
-
-        //        // 4. Clear data only if it ended up being false
-        //        if (!_isPacking)
-        //        {
-        //            PackingLeather?.Clear();
-        //            // Reset any total strings or calculations here
-        //            TxtPackingTotalArea = "";
-        //        }
-
-        //        OnPropertyChanged(nameof(TextPackingColor));
-        //        OnPropertyChanged(nameof(TextPackingStatus));
-        //    }
-        //}
 
         private bool _isReadyToAdd;
         public bool IsReadyToAdd
@@ -369,7 +336,6 @@ namespace MachineSerialPort
             }
         }
 
-        //public bool IsReadyToEditSettings => !IsStarted;
         private bool _isStarted = false;
         public bool IsStarted
         {
@@ -386,27 +352,6 @@ namespace MachineSerialPort
                 }
             }
         }
-
-        //private ObservableCollection<LeatherArea> _leather = new();
-        //public ObservableCollection<LeatherArea> Leather // Public property
-        //{
-        //    get => _leather;
-        //    set => SetProperty(ref _leather, value);
-        //}
-
-        //private ObservableCollection<LeatherArea> _packingBatch = new();
-        //public ObservableCollection<LeatherArea> PackingBatch // Public property
-        //{
-        //    get => _packingBatch;
-        //    set => SetProperty(ref _packingBatch, value);
-        //}
-
-        //private ObservableCollection<LeatherArea> _packingLeather = new();
-        //public ObservableCollection<LeatherArea> PackingLeather // Public property
-        //{
-        //    get => _packingLeather;
-        //    set => SetProperty(ref _packingLeather, value);
-        //}
 
         public ObservableCollection<LeatherArea> Leather { get; } = new();
         public ObservableCollection<LeatherArea> PackingBatch { get; } = new();
@@ -536,7 +481,7 @@ namespace MachineSerialPort
         public bool IsPackingAllowed => CurrentState != DeviceState.Disconnected
             && CurrentState != DeviceState.StartMeasuring
             && CurrentState != DeviceState.StopMeasuring;
-            //&& SelectedGrade != "NC" && SelectedGrade != "NG";
+
         public bool IsReadyToStart => (CurrentState == DeviceState.Ready || CurrentState == DeviceState.Saved) && CurrentState != DeviceState.ConfirmCancel;
         public bool IsMeasuring => CurrentState == DeviceState.StartMeasuring;
         public bool IsConfirmStopMeasuring => CurrentState == DeviceState.ConfirmStopMeasuring;
@@ -556,12 +501,8 @@ namespace MachineSerialPort
             IsPacking = ConfigHelper.GetValue<bool>("AppSettings:PackingEnable", false);
             ShowTestSendDataButton = ConfigHelper.GetValue<bool>("AppSettings:ShowTestSendDataButton", false);
 
-            //Leather          = new ObservableCollection<LeatherArea>();
             LeatherGrades    = new ObservableCollection<string>();
             NGReasons        = new ObservableCollection<ComboItem>();
-            //PackingBatch     = new ObservableCollection<LeatherArea>();
-            //PackingLeather   = new ObservableCollection<LeatherArea>();
-            //Packagings       = new ObservableCollection<ComboItem>();
             ParallelUnits    = new ObservableCollection<ComboItem>();
             Personnels       = new ObservableCollection<ComboItem>();
             StorageLocations = new ObservableCollection<ComboItem>();
@@ -578,16 +519,14 @@ namespace MachineSerialPort
             TogglePauseCommand      = new RelayCommand(TogglePause, CheckCanPause);
             SaveManualCommand       = new AsyncRelayCommand(ExecuteSaveManual, () => Leather.Count > 0);
             LoadManualCommand       = new RelayCommand(ExecuteLoadManual);
-            //StartCommand = new RelayCommand(StartMeasure, CheckEnableStart);
 
             AddItemCommand = new RelayCommand(AddItem, CheckEnableAdd);
             DeleteItemCommand       = new RelayCommand(DeleteSelectedItems, () => CanProcessData);
-            //DeleteItemCommand       = new RelayCommand(DeleteItem, CheckDataGridItem);
             NextPackingCommand      = new RelayCommand(ExecuteNextPacking, CheckEnableNextPacking);
             PrintA4Command          = new RelayCommand(PrintA4Form, CheckEnablePrintA4);
             PrintA5Command          = new RelayCommand(PrintA5Form, CheckEnablePrintA5);
             PrintPackingCommand     = new RelayCommand(PrintPackingForm, CheckEnablePrintPacking);
-            PrintQRCommand          = new RelayCommand(PrintQRForm, CheckEnablePrintA4);
+            PrintQRCommand          = new RelayCommand(PrintQRForm, CheckEnablePrintQR);
             ReprintA4Command        = new RelayCommand(PrintA4Form, CheckEnableReprint);
             ReprintA5Command        = new RelayCommand(PrintA5Form, CheckEnableReprint);
             SaveCommand             = new RelayCommand(SaveData, CheckEnableSave);
@@ -605,8 +544,6 @@ namespace MachineSerialPort
             TxtPackingTotalArea = PackingTotalArea.ToString("#,#.###");
 
             _ = InitializeAsync();
-
-            //IsStarted = false;
         }
 
         private async Task InitializeAsync()
@@ -636,86 +573,6 @@ namespace MachineSerialPort
             {
                 await LoadRecoveryData(recovered);
                 IsPaused = true;
-                //OrderNo = recovered.OrderNo;
-
-                //// Now we can safely await the SAP data
-                //await GetOrderInfo();
-
-                //// Restore the rest of the fields after SAP has populated the ComboBoxes
-                //try
-                //{
-                //    // This assumes MsDate is "yyyy-MM-dd" and MsTime is "HH:mm:ss"
-                //    startDateTime = DateTime.Parse($"{recovered.MsDate} {recovered.MsTime}");
-                //    _elapsedTime = recovered.ElapsedTime;
-                //}
-                //catch
-                //{
-                //    // Fallback if recovery strings are empty or corrupted
-                //    startDateTime = DateTime.Now;
-                //    _elapsedTime = TimeSpan.Zero;
-                //}
-
-                //StartDate = startDateTime.ToString("yyyy-MM-dd");
-                //StartTime = startDateTime.ToString("HH:mm:ss");
-                //SelectedPersonnel = Personnels.FirstOrDefault(p => p.Value == recovered.PersonnelNo);
-                //SelectedWageGroup = WageGroups.FirstOrDefault(p => p.Value == recovered.WageGroup);
-                //SelectedParallelUnit = ParallelUnits.FirstOrDefault(p => p.Value == recovered.PUom);
-                //SelectedStorageLocation = StorageLocations.FirstOrDefault(p => p.Value == recovered.StoreLoc);
-                //SelectedGrade = recovered.Grade;
-                //SelectedNGReason = NGReasons.FirstOrDefault(p => p.Value == recovered.NgReason);
-
-                //Leather.Clear();
-                //foreach (var item in recovered.MeasureData) Leather.Add(item);
-                //if (Leather.Count > 0)
-                //{
-                //    SelectedLeather = Leather.LastOrDefault();
-                //}
-
-                //PackingLeather.Clear();
-                //foreach (var item in recovered.PackingData) PackingLeather.Add(item);
-                //if (PackingLeather.Count > 0)
-                //{
-                //    SelectedPackingLeather = PackingLeather.LastOrDefault();
-                //}
-
-                //if (Leather.Any())
-                //{
-                //    PackingBatch.Clear();
-
-                //    // Group all measured leather by their Group number
-                //    var groups = Leather.GroupBy(x => x.Group)
-                //                        .OrderBy(g => g.Key); // Keep them in order 1, 2, 3...
-
-                //    foreach (var g in groups)
-                //    {
-                //        var batchSummary = new LeatherArea
-                //        {
-                //            Group = g.Key,
-                //            Area = g.Sum(x => x.Area),   // Sum of all leather in this group
-                //            Piece = g.Count()             // Total pieces in this group
-                //        };
-
-                //        PackingBatch.Add(batchSummary);
-                //    }
-
-                //    // Update the "Running Totals" for the UI
-                //    TotalArea = Leather.Sum(x => x.Area);
-                //    TxtTotalArea = TotalArea.ToString("#,##0.000");
-
-                //    if (IsPacking)
-                //    {
-                //        PackingTotalArea = PackingLeather.Sum(x => x.Area);
-                //        TxtPackingTotalArea = PackingTotalArea.ToString("#,##0.000");
-                //    }
-
-                //    if (recovered.PackingData.Any())
-                //    {
-                //        // Ensure CurrentGroup matches the bundle we are currently working on
-                //        CurrentGroup = recovered.PackingData.First().Group;
-                //    }
-                //}
-
-                //CurrentState = DeviceState.StartMeasuring;
             }
 
             // 2. Start the safety net
@@ -723,6 +580,11 @@ namespace MachineSerialPort
             _recoveryTimer.Tick -= RecoveryTimer_Tick;
             _recoveryTimer.Tick += RecoveryTimer_Tick;
             _recoveryTimer.Start();
+        }
+
+        public void UpdateSapEndpoints(string client)
+        {
+            arraySapEndpoint = _dataService.GetSapEndPoint(client);
         }
 
         private string? _selectedPortName;
@@ -1017,107 +879,6 @@ namespace MachineSerialPort
             // Using TotalHours handles cases where a shift might exceed 24 hours.
             UpdateTimerUI();
         }
-
-        //private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
-        //{
-        //    Application.Current.Dispatcher.Invoke(() =>
-        //    {
-        //        try
-        //        {
-        //            SerialPort sp = (SerialPort)sender;
-
-        //            // 1. Read data and append to the class-level buffer
-        //            string incomingData = sp.ReadExisting();
-        //            _serialBuffer += incomingData;
-
-        //            // 2. Look for the message terminator (\r or \n).
-        //            // Assuming your device sends a full message ending in \r or \n (or \r\n).
-        //            int terminatorIndex = _serialBuffer.IndexOf('\r');
-        //            if (terminatorIndex == -1)
-        //            {
-        //                terminatorIndex = _serialBuffer.IndexOf('\n');
-        //            }
-
-        //            // 3. Process only if a complete message is available
-        //            if (terminatorIndex >= 0)
-        //            {
-        //                // Extract the complete message (the number string)
-        //                string completeMessage = _serialBuffer.Substring(0, terminatorIndex);
-
-        //                // Remove the message and the terminator from the buffer
-        //                _serialBuffer = _serialBuffer.Substring(terminatorIndex + 1);
-
-        //                // **CLEAN AND PARSE**
-        //                // Clean up any remaining whitespace/line endings from the message
-        //                string cleanedMessage = completeMessage.Trim();
-
-        //                if (decimal.TryParse(cleanedMessage, out decimal leatherArea))
-        //                {
-        //                    if (leatherArea > 0)
-        //                    {
-        //                        if (CurrentState == DeviceState.StartMeasuring)
-        //                        {
-        //                            //Leather.Add(new LeatherArea { Rank = Leather.Count + 1, Area = leatherArea });
-        //                            var newItem = new LeatherArea
-        //                            {
-        //                                Rank = Leather.Count + 1,
-        //                                PackingRank = PackingLeather.Count + 1,
-        //                                Area = leatherArea,
-        //                                Group = CurrentGroup // Assign the current active group
-        //                            };
-
-        //                            // Subscribe to property changes of the individual item
-        //                            newItem.PropertyChanged += (s, args) =>
-        //                            {
-        //                                if (args.PropertyName == nameof(LeatherArea.IsSelected))
-        //                                {
-        //                                    // If any item is unchecked, the 'Select All' isn't true anymore
-        //                                    if (!((LeatherArea)s).IsSelected)
-        //                                        _isAllSelected = false;
-        //                                    OnPropertyChanged(nameof(IsAllSelected));
-        //                                }
-        //                            };
-
-        //                            Leather.Add(newItem);
-
-        //                            if (Leather.Count > 0)
-        //                            {
-        //                                SelectedLeather = Leather.LastOrDefault();
-        //                            }
-
-        //                            TotalArea += leatherArea;
-        //                            TxtTotalArea = TotalArea.ToString("#,##0.000");
-
-        //                            if (IsPacking)
-        //                            {
-        //                                PackingLeather.Add(newItem);
-
-        //                                if (PackingLeather.Count > 0)
-        //                                {
-        //                                    SelectedPackingLeather = PackingLeather.LastOrDefault();
-        //                                }
-
-        //                                PackingTotalArea += leatherArea;
-        //                                TxtPackingTotalArea = PackingTotalArea.ToString("#,##0.000");
-        //                            }
-        //                        }
-        //                    }
-        //                }
-        //                else
-        //                {
-        //                    // Log or handle the case where the data is corrupt/non-numeric
-        //                    ReceivedData += $"Failed to parse: '{cleanedMessage}'\n";
-        //                }
-        //            }
-        //            // If terminatorIndex is -1, the buffer is incomplete. Do nothing and wait for more data.
-        //        }
-        //        catch (TimeoutException) { }
-        //        catch (Exception ex)
-        //        {
-        //            ReceivedData += $"Error reading: {ex.Message}\n";
-        //        }
-        //    });
-        //}
 
         private void TestSendData(object? parameter)
         {
@@ -1575,6 +1336,19 @@ namespace MachineSerialPort
             get => _currentMsId;
             set => SetProperty(ref _currentMsId, value);
         }
+        private int _currentMsMdId = 0;
+        public int CurrentMsMdId
+        {
+            get => _currentMsMdId;
+            set => SetProperty(ref _currentMsMdId, value);
+        }
+        private string _currentPackingNo = string.Empty;
+        public string CurrentPackingNo
+        {
+            get => _currentPackingNo;
+            set => SetProperty(ref _currentPackingNo, value);
+        }
+
 
         public ObservableCollection<ComboItem> Packagings { get; set; }
         Dictionary<string, string> arrayPackaging = new Dictionary<string, string>();
@@ -1638,6 +1412,8 @@ namespace MachineSerialPort
             Unit = string.Empty;
             MatDesc = string.Empty;
             ColorArticle = string.Empty;
+            SoNo = string.Empty;
+            SoINo = string.Empty;
 
             OrderQty.Total = 0;
             OrderQty.Delivered = 0;
@@ -1674,6 +1450,8 @@ namespace MachineSerialPort
             EndTime = "00:00:00";
             SessionDuration = "Duration: 00:00:00";
             CurrentMsId = 0;
+            CurrentMsMdId = 0;
+            CurrentPackingNo = string.Empty;
             CurrentGroup = 1;
 
             TotalArea = 0.000m;
@@ -1891,6 +1669,7 @@ namespace MachineSerialPort
             {
                 CustomSessionName = name,
                 MsId = CurrentMsId,
+                MsMdId = CurrentMsMdId,
                 OrderNo = OrderNo ?? string.Empty,
                 MsDate = StartDate ?? string.Empty,
                 MsTime = StartTime ?? string.Empty,
@@ -1902,6 +1681,9 @@ namespace MachineSerialPort
                 NgReason = SelectedNGReason?.Value ?? string.Empty,
                 Packaging = SelectedPackaging?.Value ?? string.Empty,
                 PackingSelected = IsPacking,
+                SoNo = SoNo ?? string.Empty,
+                SoINo = SoINo ?? string.Empty,
+                PackingNo = CurrentPackingNo,
                 MeasureData = Leather.ToList(), // ToList() creates a thread-safe copy
                 TotalAreaSum = Leather.Sum(x => x.Area),
                 CurrentGroupNumber = CurrentGroup,
@@ -2162,6 +1944,8 @@ namespace MachineSerialPort
         private async Task LoadRecoveryData(RecoverySession recovered)
         {
             OrderNo = recovered.OrderNo;
+            SoNo = recovered.SoNo;
+            SoINo = recovered.SoINo;
 
             // Now we can safely await the SAP data
             await GetOrderInfo();
@@ -2191,6 +1975,8 @@ namespace MachineSerialPort
             SelectedPackaging = Packagings.FirstOrDefault(p => p.Value == recovered.Packaging);
             IsPacking = recovered.PackingSelected;
             CurrentMsId = recovered.MsId;
+            CurrentMsMdId = recovered.MsMdId;
+            CurrentPackingNo = recovered.PackingNo;
             CurrentGroup = recovered.CurrentGroupNumber;
 
             // Restore the Print list (md)
@@ -2393,6 +2179,8 @@ namespace MachineSerialPort
                     I_GM_HD = Gh,
                     I_QA_GRADE = SelectedGrade ?? string.Empty,
                     I_NG_REASON = SelectedNGReason?.Value ?? string.Empty,
+                    I_PK_NO = CurrentPackingNo ?? string.Empty,
+                    I_PKG_NO = SelectedPackaging?.Value?.TrimStart('0') ?? string.Empty,
                     I_TEST = "",
                     T_DR = new BAPI_CORU_RETURN[] { },
                     T_EXT = Ex.ToArray(),
@@ -2543,8 +2331,6 @@ namespace MachineSerialPort
             }
         }
 
-
-
         private async Task RefreshOrderQty()
         {
             IsBusy = true;
@@ -2662,7 +2448,7 @@ namespace MachineSerialPort
             }
         }
 
-        private async Task SaveLocalDataAsync(string sapMatDoc)
+        private async Task SaveLocalDataAsync(string sapMatDoc, string packingNo)
         {
             DateTime endDateTime = DateTime.Parse($"{EndDate} {EndTime}");
             var matDoc = new MsMatDoc
@@ -2676,6 +2462,7 @@ namespace MachineSerialPort
                 Grade = SelectedGrade ?? string.Empty,
                 NgReason = SelectedNGReason?.Value ?? string.Empty,
                 Packaging = SelectedPackaging?.Value ?? string.Empty,
+                PackingNo = packingNo,
                 StartDate = startDateTime.Date,
                 StartTime = startDateTime.TimeOfDay,
                 EndDate = endDateTime.Date,
@@ -2713,11 +2500,16 @@ namespace MachineSerialPort
 
                 // After save, the DB generates an ID. Capture it!
                 CurrentMsId = summary.MsId;
+                CurrentMsMdId = matDoc.MsMdId;
+                CurrentPackingNo = matDoc.PackingNo;
             }
             else
             {
                 // SUBSEQUENT ROUNDS: Update existing Summary
                 await _dataService.SaveToSql(null, matDoc, dataList, CurrentMsId);
+
+                CurrentMsMdId = matDoc.MsMdId;
+                CurrentPackingNo = matDoc.PackingNo;
             }
         }
 
@@ -2780,59 +2572,74 @@ namespace MachineSerialPort
 
             if (result)
             {
-                await PrepareData();
-                await SaveMigo();
-
-                //rtnRst.SetValue(true, "Success");
-                //MatDocNo = "5000118889";
-
-                if (rtnRst.GetValue().IsSuccess)
+                try
                 {
-                    CommandManager.InvalidateRequerySuggested();
-
-                    try
+                    // 1. ดึงเลข Packing No. เตรียมไว้ก่อน (เฉพาะกรณีที่มีการทำ Packing)
+                    if (IsPacking)
                     {
-                        await SaveLocalDataAsync(MatDocNo);
+                        CurrentPackingNo = await _dataService.GetNextPackingNoAsync();
+                    }
+                    else
+                    {
+                        CurrentPackingNo = string.Empty;
+                    }
 
-                        md.Add(new RSIS_S_RANGE
+                    // 2. เตรียมข้อมูลและส่งเข้า SAP (SAP จะได้ค่า CurrentPackingNo ไปอัปเดต Batch ทันที)
+                    await PrepareData();
+                    await SaveMigo();
+
+                    // 3. หาก SAP บันทึกสำเร็จ จึงนำไปบันทึกลง MSSQL
+                    if (rtnRst.GetValue().IsSuccess)
+                    {
+                        CommandManager.InvalidateRequerySuggested();
+                        try
                         {
-                            HIGH = "",
-                            LOW = MatDocNo,
-                            OPTION = "EQ",
-                            SIGN = "I"
-                        });
+                            await SaveLocalDataAsync(MatDocNo, CurrentPackingNo);
 
-                        await ConfigHelper.ShowSmartDialog(
-                            "InfoTemplate",
-                            $"Order {Tt[0].ORDERID} confirm succeed\n\nConfirm No. : {CnfNo}\nConfirm Count : {CnfCnt}\n\nMat. Doc. No. : {MatDocNo}",
-                            PackIconKind.SuccessCircle,
-                            Brushes.ForestGreen
-                        );
+                            md.Add(new RSIS_S_RANGE
+                            {
+                                HIGH = "",
+                                LOW = MatDocNo,
+                                OPTION = "EQ",
+                                SIGN = "I"
+                            });
 
-                        IsStarted = false;
-                        //ResetData();
-                    }
-                    catch (Exception sqlEx)
-                    {
-                        // CRITICAL: SAP worked, but SQL failed. 
-                        // We do NOT call ResetData() here because the user might need to 
-                        // manually record the data since it failed to go to the local DB.
-                        LogSqlFailure(MatDocNo, sqlEx);
+                            await ConfigHelper.ShowSmartDialog(
+                                "InfoTemplate",
+                                $"Order {Tt[0].ORDERID} confirm succeed\n\nConfirm No. : {CnfNo}\nConfirm Count : {CnfCnt}\n\nMat. Doc. No. : {MatDocNo}\nPacking No. : {CurrentPackingNo}",
+                                PackIconKind.SuccessCircle,
+                                Brushes.ForestGreen
+                            );
 
-                        await ConfigHelper.ShowSmartDialog(
-                            "InfoTemplate",
-                            $"SAP Saved ({MatDocNo}), but Local SQL failed: {sqlEx.Message}\n\n" +
-                                $"Inner Exception: {sqlEx.InnerException?.Message ?? "None"}\n\n" +
-                                "Please capture a screenshot of your screen before closing!",
-                            PackIconKind.WarningCircle,
-                            Brushes.DarkOrange
-                        );
+                            IsStarted = false;
+                        }
+                        catch (Exception sqlEx)
+                        {
+                            LogSqlFailure(MatDocNo, sqlEx);
+                            await ConfigHelper.ShowSmartDialog(
+                                "InfoTemplate",
+                                $"SAP Saved ({MatDocNo}), but Local SQL failed: {sqlEx.Message}\n\n" +
+                                    $"Inner Exception: {sqlEx.InnerException?.Message ?? "None"}\n\n" +
+                                    "Please capture a screenshot of your screen before closing!",
+                                PackIconKind.WarningCircle,
+                                Brushes.DarkOrange
+                            );
+                        }
+                        finally
+                        {
+                            CurrentState = DeviceState.Saved;
+                            DeleteAllTempFiles();
+                        }
                     }
-                    finally
-                    {
-                        CurrentState = DeviceState.Saved;
-                        DeleteAllTempFiles();
-                    }
+                }
+                catch (Exception ex)
+                {
+                    await ConfigHelper.ShowSmartDialog(
+                        "InfoTemplate",
+                        $"Error during saving: {ex.Message}",
+                        PackIconKind.Error,
+                        Brushes.Crimson
+                    );
                 }
             }
         }
@@ -2949,6 +2756,18 @@ namespace MachineSerialPort
             }
         }
 
+        private bool CheckEnablePrintQR()
+        {
+            if (CheckEnablePrintA5()/* && IsSoNoValid && IsSoINoValid*/)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
         private bool CheckEnableReprint()
         {
             // Enable if OrderNo is filled AND (either md has items OR the user filled the Reprint boxes)
@@ -2983,50 +2802,6 @@ namespace MachineSerialPort
                 return false;
             }
         }
-
-        //private bool CheckEnableSave()
-        //{
-        //    if (_hasSavedSuccessfully)
-        //    {
-        //        return false;
-        //    }
-
-        //    if (_isPacking && PackingLeather.Count > 0)
-        //    {
-        //        return false;
-        //    }
-
-        //    if (_isConnected && !string.IsNullOrWhiteSpace(OrderNo) && Leather.Count > 0 && !_isStarted && !_isStopped)
-        //    {
-        //        return true;
-        //    }
-        //    else
-        //    {
-        //        return false;
-        //    }
-        //}
-
-        //private bool CheckEnableStart()
-        //{
-        //    return !string.IsNullOrWhiteSpace(MatNo) && IsReadyToStart;
-        //}
-
-        //private bool CheckEnableStop()
-        //{
-        //    return IsMeasuring;
-        //}
-
-        //private bool CheckEnableStart()
-        //{
-        //    if (_isConnected && !string.IsNullOrWhiteSpace(MatNo) && _isStarted && !_isStopped)
-        //    {
-        //        return true;
-        //    }
-        //    else
-        //    {
-        //        return false;
-        //    }
-        //}
 
         public void ClearReprintData()
         {
@@ -3492,22 +3267,83 @@ namespace MachineSerialPort
             //_isPackingPrinted = true;
         }
 
-        private async Task PrintQRForm()
+        private async void PrintQRForm()
         {
             try
             {
-                // Replace with your SATO printer's IP address
-                string printerIp = "192.168.1.200";
+                // Define your SAP user credentials
+                var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly);
+                binding.MaxReceivedMessageSize = 2147483647; // Set to 2GB (Max Int32)
+                binding.MaxBufferSize = 2147483647;
 
-                var printerService = new SatoPrinterService(printerIp, 9100);
+                // Also update the ReaderQuotas if you have large strings or arrays
+                binding.ReaderQuotas.MaxStringContentLength = 2147483647;
+                binding.ReaderQuotas.MaxArrayLength = 2147483647;
 
-                // Sample data for testing
-                string sampleQrData = "IHL-SAMPLE-12345";
-                string sampleHeader = "TEST LABEL";
+                binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Basic;
+                var endpoint = new EndpointAddress(arraySapEndpoint["z_get_packing_label"]);
+                var client = new Z_GET_PACKING_LABELClient(binding, endpoint);
 
-                await printerService.PrintSampleQrAsync(sampleQrData, sampleHeader);
+                client.ClientCredentials.UserName.UserName = _dataService.SapUser;
 
-                MessageBox.Show("QR Code sent to SATO Printer successfully!", "Print Success",
+                if (sapPass != null)
+                {
+                    client.ClientCredentials.UserName.Password = sapPass;
+                }
+                else
+                {
+                    throw new System.NullReferenceException("Could not get RFC password");
+                }
+
+                var response = await client.Z_GET_PACKING_LABELAsync(SoINoPadded, SoNo);
+
+                string connectionType = ConfigHelper.GetValue<string>("PrinterSettings:ConnectionType", "USB");
+                string printerIp = ConfigHelper.GetValue<string>("PrinterSettings:PrinterIp", "192.168.47.7");
+                int printerPort = ConfigHelper.GetValue<int>("PrinterSettings:PrinterPort", 9100);
+                string printerName = ConfigHelper.GetValue<string>("PrinterSettings:PrinterName", "SATO CG408");
+
+                //var printerService = new SatoPrinterService(connectionType, printerIp, printerPort, printerName);
+
+                var data = new StickerData
+                {
+                    Supplier = response.E_DATA.SUPPLIER,
+                    Tannery = response.E_DATA.TANNERY,
+                    Brand = response.E_DATA.BRAND,
+                    ShoeFactory = response.E_DATA.SHOE_FAC,
+                    SoNo = SoNo,
+                    CustomerOrderNo = response.E_DATA.CUST_ORDER_NO,
+                    Article = response.E_DATA.ARTICLE,
+                    Color = response.E_DATA.COLOR,
+                    Thickness = response.E_DATA.THICKNESS,
+                    Quantity = Leather.Count.ToString(),
+                    Area = TxtTotalArea,
+                    CartonNo = response.E_DATA.CARTON_NO,
+                    QrData = CurrentPackingNo,
+                    Plant = response.E_DATA.PLANT
+                };
+
+                //byte[] data = StickerLabel.Build(new StickerData(), copies: 1, includeQr: false);
+                // bool ok = RawPrinterHelper.SendBytesToPrinter(printerName, data);
+
+                // StickerGDIService.Print(printerName, data);
+
+                // var d = new StickerData { SoNo = "2251260125", Quantity = "60", Area = "378.1", QrData = "0123456789" };
+                byte[] bytes = StickerSBPLService.BuildLabelPack_101x152(data);
+
+                StickerSBPLService.SaveDump(@"C:\Temp\sbpl_test.bin", bytes);       // inspect first
+
+                if (connectionType == "USB")
+                {
+                    // Windows spooler (RAW works on a driver queue or your RAW queue)
+                    StickerSBPLService.SendViaSpooler(printerName, bytes);
+                }
+                else if (connectionType == "TCP")
+                {
+                    // Direct to the printer
+                    StickerSBPLService.SendViaTcp(printerIp, printerPort, bytes);
+                }
+
+                MessageBox.Show($"QR Code sent to Printer successfully!", "Print Success",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -3541,217 +3377,6 @@ namespace MachineSerialPort
             PackingTotalArea = totalPacking;
             TxtPackingTotalArea = totalPacking.ToString("#,##0.000");
         }
-
-        //private async Task SaveData()
-        //{
-        //    await PrepareData();
-        //    await SaveMigo();
-        //    if (returnResult == "Success")
-        //    {
-        //        _hasSavedSuccessfully = true;
-        //        _isStarted = true;
-        //        IsStarted = true;
-        //        CommandManager.InvalidateRequerySuggested();
-
-        //        md.Add(new RSIS_S_RANGE
-        //        {
-        //            HIGH = "",
-        //            LOW = MatDocNo,
-        //            OPTION = "EQ",
-        //            SIGN = "I"
-        //        });
-
-        //        MessageBoxResult result = MessageBox.Show(
-        //                $"Order {Tt[0].ORDERID} confirm succeed\n\nConfirm No. : {CnfNo}\nConfirm Count : {CnfCnt}\n\nMat. Doc. No. : {MatDocNo}",
-        //                //$"Order {Tt[0].ORDERID} confirm succeed\n\nConfirm No. : {CnfNo}\nConfirm Count : {CnfCnt}",
-        //                "Success",
-        //                MessageBoxButton.OK,
-        //                MessageBoxImage.Information
-        //            );
-
-        //        //ResetData();
-        //    }
-        //}
-
-        //private async Task SaveTimeTicket()
-        //{
-        //    try
-        //    {
-        //        var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly);
-        //        binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Basic;
-        //        //var endpoint = new EndpointAddress("http://IHL-DEV01.interhides.com:8000/sap/bc/srt/rfc/sap/z_prodorconf_create/900/z_prodorconf_create/z_prodorconf_create");
-        //        var endpoint = new EndpointAddress("http://IHL-DEV01.interhides.com:8000/sap/bc/srt/rfc/sap/z_prodorconf_create_bk/900/z_prodorconf_create_bk/z_prodorconf_create_bk");
-        //        //var client = new Z_PRODORCONF_CREATEClient(binding, endpoint);
-        //        var client = new Z_PRODORCONF_CREATE_BKClient(binding, endpoint);
-
-        //        client.ClientCredentials.UserName.UserName = sapUser;
-
-        //        if (sapPass != null)
-        //        {
-        //            client.ClientCredentials.UserName.Password = sapPass;
-        //        }
-        //        else
-        //        {
-        //            throw new System.NullReferenceException("Could not get RFC password");
-        //        }
-
-        //        //var pm = new Z_PRODORCONF_CREATERequest
-        //        var pm = new Z_PRODORCONF_CREATE_BKRequest
-        //        {
-        //            IV_GR_REQUIRED = "X",
-        //            DETAIL_RETURN  = new BAPI_CORU_RETURN[] { },
-        //            ET_RETURN      = new BAPIRET1[] { },
-        //            GOODSMOVEMENTS = Gm.ToArray(),
-        //            TIMETICKET     = Tt.ToArray()
-        //        };
-
-        //        //var response = await client.Z_PRODORCONF_CREATEAsync(pm);
-        //        var response = await client.Z_PRODORCONF_CREATE_BKAsync(pm);
-
-        //        if (response.DETAIL_RETURN[0].TYPE != "I" && response.DETAIL_RETURN[0].TYPE != "S")
-        //        {
-        //            returnResult = "Fail";
-        //            ErrMsg = response.DETAIL_RETURN[0].TYPE == "E" ? "Error" : "Warning";
-        //            ErrMsg += $"\nID : {response.DETAIL_RETURN[0].ID}\nNUMBER : {response.DETAIL_RETURN[0].NUMBER}\nPARAMETER : {response.DETAIL_RETURN[0].PARAMETER}\nMESSAGE : {response.DETAIL_RETURN[0].MESSAGE}";
-        //            throw new System.NullReferenceException(ErrMsg);
-        //        }
-        //        else if (response.ET_RETURN[0].TYPE != "I" && response.ET_RETURN[0].TYPE != "S")
-        //        {
-        //            returnResult = "Fail";
-        //            ErrMsg = response.ET_RETURN[0].TYPE == "E" ? "Error" : "Warning";
-        //            ErrMsg += $"\nID : {response.ET_RETURN[0].ID}\nNUMBER : {response.ET_RETURN[0].NUMBER}\nMESSAGE : {response.ET_RETURN[0].MESSAGE}";
-        //            throw new System.NullReferenceException(ErrMsg);
-        //        }
-        //        else
-        //        {
-        //            returnResult = "Success";
-        //            CnfNo = response.DETAIL_RETURN[0].CONF_NO;
-        //            CnfCnt = response.DETAIL_RETURN[0].CONF_CNT;
-        //        }
-        //    }
-        //    catch (System.ServiceModel.FaultException faultEx)
-        //    {
-        //        if (faultEx.Message == "CONFIRM_ERROR")
-        //        {
-        //            ErrMsg = "Confirm error";
-        //        }
-        //        else if (faultEx.Message == "TIMETICKET_INPUT_ERROR")
-        //        {
-        //            ErrMsg = "TimeTicket Input error";
-        //        }
-        //        else
-        //        {
-        //            ErrMsg = faultEx.Message;
-        //        }
-
-        //        MessageBoxResult result = MessageBox.Show(
-        //            ErrMsg,
-        //            "Error",
-        //            MessageBoxButton.OK,
-        //            MessageBoxImage.Error
-        //        );
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        string exType = ex.Message.Substring(0, 1);
-
-        //        if (exType == "W")
-        //        {
-        //            MessageBoxResult result = MessageBox.Show(
-        //                ex.Message,
-        //                "Warning",
-        //                MessageBoxButton.OK,
-        //                MessageBoxImage.Warning
-        //            );
-        //        }
-        //        else
-        //        {
-        //            MessageBoxResult result = MessageBox.Show(
-        //                ex.Message,
-        //                "Error",
-        //                MessageBoxButton.OK,
-        //                MessageBoxImage.Error
-        //            );
-        //        }
-        //    }
-        //}
-
-        //private void AddEndpoint(string host, string client, string serviceName)
-        //{
-        //    string url = $"http://{host}.interhides.com:8000/sap/bc/srt/rfc/sap/{serviceName}/{client}/{serviceName}/{serviceName}";
-        //    arraySapEndpoint[serviceName] = url;
-        //}
-
-        //// Then your method becomes very clean:
-        //public void SetSapEndpoint(string sapClient)
-        //{
-        //    string host = (sapClient == "PRD") ? "IHL-PRD02" : "IHL-QAS01";
-        //    string client = (sapClient == "PRD") ? "900" : "500";
-
-        //    AddEndpoint(host, client, "z_check_measure_op");
-        //    AddEndpoint(host, client, "z_ws_cal_activities");
-        //    AddEndpoint(host, client, "z_get_order_grade_total");
-        //    AddEndpoint(host, client, "z_bapi_migo");
-        //}
-
-        //public void SetSapEndpoint(string sapClient)
-        //{
-        //    if (sapClient == "QAS")
-        //    {
-        //        arraySapEndpoint.Add("z_check_measure_op", "http://IHL-QAS01.interhides.com:8000/sap/bc/srt/rfc/sap/z_check_measure_op/500/z_check_measure_op/z_check_measure_op");
-        //        arraySapEndpoint.Add("z_ws_cal_activities", "http://IHL-QAS01.interhides.com:8000/sap/bc/srt/rfc/sap/z_ws_cal_activities/500/z_ws_cal_activities/z_ws_cal_activities");
-        //        arraySapEndpoint.Add("z_get_order_grade_total", "http://IHL-QAS01.interhides.com:8000/sap/bc/srt/rfc/sap/z_get_order_grade_total/500/z_get_order_grade_total/z_get_order_grade_total");
-        //        arraySapEndpoint.Add("z_bapi_migo", "http://IHL-QAS01.interhides.com:8000/sap/bc/srt/rfc/sap/z_bapi_migo/500/z_bapi_migo/z_bapi_migo");
-        //    }
-        //    else if (sapClient == "PRD")
-        //    {
-        //        arraySapEndpoint.Add("z_check_measure_op", "http://IHL-PRD02.interhides.com:8000/sap/bc/srt/rfc/sap/z_check_measure_op/900/z_check_measure_op/z_check_measure_op");
-        //        arraySapEndpoint.Add("z_ws_cal_activities", "http://IHL-PRD02.interhides.com:8000/sap/bc/srt/rfc/sap/z_ws_cal_activities/900/z_ws_cal_activities/z_ws_cal_activities");
-        //        arraySapEndpoint.Add("z_get_order_grade_total", "http://IHL-PRD02.interhides.com:8000/sap/bc/srt/rfc/sap/z_get_order_grade_total/900/z_get_order_grade_total/z_get_order_grade_total");
-        //        arraySapEndpoint.Add("z_bapi_migo", "http://IHL-PRD02.interhides.com:8000/sap/bc/srt/rfc/sap/z_bapi_migo/900/z_bapi_migo/z_bapi_migo");
-        //    }
-        //}
-
-        //private void StartMeasure()
-        //{
-        //    if (SelectedGrade == "NG" && SelectedNGReason.Value == "")
-        //    {
-        //        MessageBox.Show("Please selected NG Reason", "Warning");
-        //    }
-        //    else
-        //    {
-        //        DateTime startDateTime = DateTime.Now;
-        //        StartDate = startDateTime.ToString("yyyy-MM-dd");
-        //        StartTime = startDateTime.ToString("HH:mm:ss");
-        //        _hasSavedSuccessfully = false;
-        //        _isStarted = false;
-        //        IsStarted = false;
-        //        _isStopped = true;
-        //        Leather.Clear();
-        //        TotalArea = 0.000m;
-        //    }
-        //}
-
-        //private void StopMeasure()
-        //{
-        //    DateTime endDateTime = DateTime.Now;
-        //    EndDate    = endDateTime.ToString("yyyy-MM-dd");
-        //    EndTime    = endDateTime.ToString("HH:mm:ss");
-        //    //_isStarted = true;
-        //    _isStopped = false;
-        //}
-
-        //private void ToggleConnection()
-        //{
-        //    if (_isConnected)
-        //    {
-        //        DisconnectSerialPort();
-        //    }
-        //    else
-        //    {
-        //        ConnectSerialPort();
-        //    }
-        //}
 
         // INotifyPropertyChanged implementation
         public event PropertyChangedEventHandler? PropertyChanged;

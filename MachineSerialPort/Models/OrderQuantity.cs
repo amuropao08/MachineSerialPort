@@ -48,9 +48,11 @@ namespace MachineSerialPort.Models
             }
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        // แก้ไข CS8612: ใส่ ? เพื่อบอกว่า event สามารถเป็น null ได้
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        // แก้ไข CS8625: เปลี่ยน string เป็น string? เพื่อรองรับค่า default value = null
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }

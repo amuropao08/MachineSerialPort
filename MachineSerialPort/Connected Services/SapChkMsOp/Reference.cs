@@ -237,31 +237,31 @@ namespace SapChkMsOp
         
         private string eXEC_START_DATEField;
         
-        private string eXEC_START_TIMEField;
+        private System.DateTime eXEC_START_TIMEField;
         
         private string sETUP_FIN_DATEField;
         
-        private string sETUP_FIN_TIMEField;
+        private System.DateTime sETUP_FIN_TIMEField;
         
         private string pROC_START_DATEField;
         
-        private string pROC_START_TIMEField;
+        private System.DateTime pROC_START_TIMEField;
         
         private string pROC_FIN_DATEField;
         
-        private string pROC_FIN_TIMEField;
+        private System.DateTime pROC_FIN_TIMEField;
         
         private string tEARDOWN_START_DATEField;
         
-        private string tEARDOWN_START_TIMEField;
+        private System.DateTime tEARDOWN_START_TIMEField;
         
         private string eXEC_FIN_DATEField;
         
-        private string eXEC_FIN_TIMEField;
+        private System.DateTime eXEC_FIN_TIMEField;
         
         private string fCST_FIN_DATEField;
         
-        private string fCST_FIN_TIMEField;
+        private System.DateTime fCST_FIN_TIMEField;
         
         private string sTD_UNIT1Field;
         
@@ -327,7 +327,7 @@ namespace SapChkMsOp
         
         private string eX_CREATED_DATEField;
         
-        private string eX_CREATED_TIMEField;
+        private System.DateTime eX_CREATED_TIMEField;
         
         private string tARGET_ACTI1Field;
         
@@ -347,7 +347,7 @@ namespace SapChkMsOp
         
         private string lOGDATEField;
         
-        private string lOGTIMEField;
+        private System.DateTime lOGTIMEField;
         
         private string wIP_BATCHField;
         
@@ -1044,8 +1044,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=49)]
-        public string EXEC_START_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=49)]
+        public System.DateTime EXEC_START_TIME
         {
             get
             {
@@ -1072,8 +1072,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=51)]
-        public string SETUP_FIN_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=51)]
+        public System.DateTime SETUP_FIN_TIME
         {
             get
             {
@@ -1100,8 +1100,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=53)]
-        public string PROC_START_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=53)]
+        public System.DateTime PROC_START_TIME
         {
             get
             {
@@ -1128,8 +1128,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=55)]
-        public string PROC_FIN_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=55)]
+        public System.DateTime PROC_FIN_TIME
         {
             get
             {
@@ -1156,8 +1156,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=57)]
-        public string TEARDOWN_START_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=57)]
+        public System.DateTime TEARDOWN_START_TIME
         {
             get
             {
@@ -1184,8 +1184,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=59)]
-        public string EXEC_FIN_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=59)]
+        public System.DateTime EXEC_FIN_TIME
         {
             get
             {
@@ -1212,8 +1212,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=61)]
-        public string FCST_FIN_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=61)]
+        public System.DateTime FCST_FIN_TIME
         {
             get
             {
@@ -1674,8 +1674,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=94)]
-        public string EX_CREATED_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=94)]
+        public System.DateTime EX_CREATED_TIME
         {
             get
             {
@@ -1814,8 +1814,8 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=104)]
-        public string LOGTIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=104)]
+        public System.DateTime LOGTIME
         {
             get
             {
@@ -1912,6 +1912,8 @@ namespace SapChkMsOp
         private string uDATEField;
         
         private string aUFPLField;
+        
+        private string aPLZLField;
         
         private string oBJNR_HField;
         
@@ -2129,6 +2131,20 @@ namespace SapChkMsOp
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=11)]
+        public string APLZL
+        {
+            get
+            {
+                return this.aPLZLField;
+            }
+            set
+            {
+                this.aPLZLField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=12)]
         public string OBJNR_H
         {
             get
@@ -2142,7 +2158,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=12)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=13)]
         public string VORNR
         {
             get
@@ -2156,7 +2172,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=13)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=14)]
         public string LTXA1
         {
             get
@@ -2170,7 +2186,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=14)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=15)]
         public string OBJID
         {
             get
@@ -2184,7 +2200,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=15)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=16)]
         public string ARBPL
         {
             get
@@ -2198,7 +2214,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=16)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=17)]
         public string KTEXT
         {
             get
@@ -2212,7 +2228,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=17)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=18)]
         public string ERSDA
         {
             get
@@ -2226,7 +2242,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=18)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=19)]
         public string PERNR
         {
             get
@@ -2240,7 +2256,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=19)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=20)]
         public string LOGRP
         {
             get
@@ -2254,7 +2270,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=20)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=21)]
         public string OBJNR
         {
             get
@@ -2268,7 +2284,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=21)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=22)]
         public string RUECK
         {
             get
@@ -2282,7 +2298,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=22)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=23)]
         public string RMZHL
         {
             get
@@ -2296,7 +2312,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=23)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=24)]
         public string LAR04
         {
             get
@@ -2310,7 +2326,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=24)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=25)]
         public string KOSTL04
         {
             get
@@ -2324,7 +2340,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=25)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=26)]
         public decimal ISM04
         {
             get
@@ -2338,7 +2354,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=26)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=27)]
         public string ILE04
         {
             get
@@ -2352,7 +2368,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=27)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=28)]
         public decimal TKG04
         {
             get
@@ -2366,7 +2382,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=28)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=29)]
         public string TKE04
         {
             get
@@ -2380,7 +2396,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=29)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=30)]
         public string LAR05
         {
             get
@@ -2394,7 +2410,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=30)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=31)]
         public string KOSTL05
         {
             get
@@ -2408,7 +2424,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=31)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=32)]
         public decimal ISM05
         {
             get
@@ -2422,7 +2438,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=32)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=33)]
         public string ILE05
         {
             get
@@ -2436,7 +2452,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=33)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=34)]
         public decimal TKG05
         {
             get
@@ -2450,7 +2466,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=34)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=35)]
         public string TKE05
         {
             get
@@ -2464,7 +2480,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=35)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=36)]
         public string LAR06
         {
             get
@@ -2478,7 +2494,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=36)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=37)]
         public string KOSTL06
         {
             get
@@ -2492,7 +2508,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=37)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=38)]
         public decimal ISM06
         {
             get
@@ -2506,7 +2522,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=38)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=39)]
         public string ILE06
         {
             get
@@ -2520,7 +2536,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=39)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=40)]
         public decimal TKG06
         {
             get
@@ -2534,7 +2550,7 @@ namespace SapChkMsOp
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=40)]
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=41)]
         public string TKE06
         {
             get

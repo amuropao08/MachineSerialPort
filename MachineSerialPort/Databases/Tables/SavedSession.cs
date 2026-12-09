@@ -13,6 +13,9 @@ namespace MachineSerialPort.Databases.Tables
         public TimeSpan ElapsedTime { get; set; }
         public int CurrentGroup { get; set; }
         public string SelectedOrder { get; set; } = string.Empty; // Storing the SAP Order number
+        public string SelectedPackaging { get; set; } = string.Empty; // Storing the SAP Packaging number
+        public string SelectedSONo { get; set; } = string.Empty; // Storing the SAP SO number
+        public string SelectedSOINo { get; set; } = string.Empty; // Storing the SAP SO Item number
         public List<LeatherArea> LeatherData { get; set; } = new();
     }
 }

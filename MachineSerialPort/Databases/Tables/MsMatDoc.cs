@@ -19,6 +19,7 @@ namespace MachineSerialPort.Databases.Tables
         public string Grade { get; set; } = string.Empty;
         public string NgReason { get; set; } = string.Empty;
         public string Packaging { get; set; } = string.Empty;
+        public string PackingNo { get; set; } = string.Empty;
         public DateTime StartDate { get; set; }
         public TimeSpan StartTime { get; set; }
         public DateTime EndDate { get; set; }
