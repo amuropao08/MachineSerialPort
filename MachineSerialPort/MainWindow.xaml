@@ -814,34 +814,63 @@ VerticalAlignment="Center">
 
             <!--Row 24 Col 1-->
             <StatusBar Grid.Column="0" Grid.ColumnSpan="12" Grid.Row="23">
+                <!-- 1. สถานะ Auto-save เดิม -->
                 <StatusBarItem>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="DatabaseSync" Width="14" Height="14" VerticalAlignment="Center" Foreground="Gray"/>
                         <TextBlock Text="{Binding StatusMessage}" 
-               Foreground="Gray" 
-               FontSize="12" 
-               Margin="5,0,0,0"/>
+                       Foreground="Gray" 
+                       FontSize="12" 
+                       Margin="5,0,10,0"/>
                     </StackPanel>
                 </StatusBarItem>
 
                 <Separator Foreground="#DDDDDD" />
 
+                <!-- 2. สถานะการเชื่อมต่อ SAP และปุ่ม Re-Connect (เพิ่มใหม่) -->
+                <StatusBarItem Margin="10,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="{Binding SapStatusIcon}" 
+                                     Width="16" Height="16" 
+                                     VerticalAlignment="Center" 
+                                     Foreground="{Binding SapStatusColor}"/>
+                        <TextBlock Text="{Binding SapStatusText}" 
+                       Foreground="{Binding SapStatusColor}" 
+                       FontSize="12" 
+                       FontWeight="SemiBold" 
+                       VerticalAlignment="Center" 
+                       Margin="5,0,10,0"/>
+                        <Button Command="{Binding ReconnectSapCommand}"
+                    Height="26"
+                    Padding="8,0"
+                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                    ToolTip="Fetch latest RFC password from database and test SAP connection">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Re-Connect SAP" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StatusBarItem>
+
+                <Separator Foreground="#DDDDDD" />
+
+                <!-- 3. เวลา Session และปุ่ม Pause เดิม -->
                 <StatusBarItem HorizontalAlignment="Right">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ClockOutline" Width="14" Height="14" VerticalAlignment="Center" Foreground="DarkBlue"/>
                         <TextBlock Text="{Binding SessionDuration}" 
-               Foreground="DarkBlue" 
-               FontSize="12" 
-               FontWeight="SemiBold" 
-                                   VerticalAlignment="Center"
-               Margin="5,0,10,0"/>
-
+                       Foreground="DarkBlue" 
+                       FontSize="12" 
+                       FontWeight="SemiBold" 
+                       VerticalAlignment="Center"
+                       Margin="5,0,10,0"/>
                         <Button Command="{Binding TogglePauseCommand}"
-                                Margin="0,0,5,0"
-            Style="{StaticResource PauseButtonStyle}" >
+                    Margin="0,0,5,0"
+                    Style="{StaticResource PauseButtonStyle}" >
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="{Binding IsPaused, Converter={StaticResource PauseIconConverter}}" 
-                                    VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                             VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="{Binding IsPaused, Converter={StaticResource PauseTextConverter}}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>

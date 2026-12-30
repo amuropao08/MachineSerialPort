@@ -121,7 +121,13 @@ namespace MachineSerialPort
         public string CurrentClient
         {
             get => _currentClient;
-            set => SetProperty(ref _currentClient, value);
+            set
+            {
+                if (SetProperty(ref _currentClient, value))
+                {
+                    OnPropertyChanged(nameof(SapStatusText));
+                }
+            }
         }
 
         public string DocYear { get; set; } = DateTime.Now.ToString("yyyy");
@@ -336,6 +342,28 @@ namespace MachineSerialPort
             }
         }
 
+        private bool _isSapConnected = false;
+        public bool IsSapConnected
+        {
+            get => _isSapConnected;
+            set
+            {
+                if (SetProperty(ref _isSapConnected, value))
+                {
+                    OnPropertyChanged(nameof(SapStatusText));
+                    OnPropertyChanged(nameof(SapStatusColor));
+                    OnPropertyChanged(nameof(SapStatusIcon));
+                }
+            }
+        }
+
+        public string SapStatusText => IsSapConnected ? $"SAP ({CurrentClient}): Connected" : $"SAP ({CurrentClient}): Disconnected";
+        public string SapStatusColor => IsSapConnected ? "ForestGreen" : "Crimson";
+        public string SapStatusIcon => IsSapConnected ? "CloudCheck" : "CloudAlert";
+
+        public ICommand ReconnectSapCommand { get; }
+
+
         private bool _isStarted = false;
         public bool IsStarted
         {
@@ -510,6 +538,7 @@ namespace MachineSerialPort
             Packagings       = new ObservableCollection<ComboItem>();
 
             RefreshPortsCommand     = new RelayCommand(RefreshPorts);
+            ReconnectSapCommand = new AsyncRelayCommand(ReconnectSapAsync);
             ToggleConnectionCommand = new RelayCommand(ToggleConnection);
             GetOrderInfoCommand     = new AsyncRelayCommand(GetOrderInfo, CheckInputOrderNo);
             ResetCommand            = new RelayCommandObj(ResetCommandExecute);
@@ -555,6 +584,7 @@ namespace MachineSerialPort
 
             if (!rtnRst.GetValue().IsSuccess)
             {
+                IsSapConnected = false;
                 await ConfigHelper.ShowSmartDialog(
                         "InfoTemplate",
                         rtnRst.GetValue().Message,
@@ -565,6 +595,7 @@ namespace MachineSerialPort
             else
             {
                 sapPass = rtnRst.GetValue().Message;
+                IsSapConnected = true;
             }
 
             // 1. Load first
@@ -857,6 +888,74 @@ namespace MachineSerialPort
                 _elapsedTime.Minutes,
                 _elapsedTime.Seconds);
         }
+
+        public async Task ReconnectSapAsync()
+        {
+            IsBusy = true;
+            try
+            {
+                // 1. อัปเดต Endpoint ตาม Client ปัจจุบัน
+                UpdateSapEndpoints(CurrentClient);
+
+                // 2. ดึงรหัสผ่านล่าสุดจาก Database ใหม่สดๆ
+                var pwdResult = await Task.Run(() => _dataService.GetRfcPwd());
+                if (!pwdResult.GetValue().IsSuccess)
+                {
+                    IsSapConnected = false;
+                    await ConfigHelper.ShowSmartDialog(
+                        "InfoTemplate",
+                        $"Cannot retrieve SAP password: {pwdResult.GetValue().Message}",
+                        PackIconKind.Error,
+                        Brushes.Crimson
+                    );
+                    return;
+                }
+
+                sapPass = pwdResult.GetValue().Message;
+
+                // 3. ทดสอบยิง Web Service เบาๆ (Z_GET_HU_INFO) เพื่อเช็กว่า Login SAP ผ่านจริงไหม
+                var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly)
+                {
+                    MaxReceivedMessageSize = 2147483647,
+                    MaxBufferSize = 2147483647
+                };
+                binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Basic;
+
+                var endpoint = new EndpointAddress(arraySapEndpoint["z_get_hu_info"]);
+                var huClient = new Z_GET_HU_INFOClient(binding, endpoint);
+                huClient.ClientCredentials.UserName.UserName = _dataService.SapUser;
+                huClient.ClientCredentials.UserName.Password = sapPass;
+
+                var huParams = new Z_GET_HU_INFORequest { I_GET_PI = "" };
+                await huClient.Z_GET_HU_INFOAsync(huParams);
+                await huClient.CloseAsync();
+
+                // หากไม่เกิด Exception แปลว่ารหัสผ่านถูกต้องและเชื่อมต่อ SAP สำเร็จ
+                IsSapConnected = true;
+
+                await ConfigHelper.ShowSmartDialog(
+                    "InfoTemplate",
+                    $"Re-connected to SAP ({CurrentClient}) successfully.",
+                    PackIconKind.CloudCheck,
+                    Brushes.ForestGreen
+                );
+            }
+            catch (Exception ex)
+            {
+                IsSapConnected = false;
+                await ConfigHelper.ShowSmartDialog(
+                    "InfoTemplate",
+                    $"SAP Connection Failed (Password might be invalid or network error):\n{ex.Message}",
+                    PackIconKind.CloudAlert,
+                    Brushes.Crimson
+                );
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
         private async void RecoveryTimer_Tick(object? sender, EventArgs e)
         {
             // 1. Auto-save if data changed (for recovery)
@@ -975,6 +1074,12 @@ namespace MachineSerialPort
 
                 try
                 {
+                    var latestPwd = _dataService.GetRfcPwd();
+                    if (latestPwd.GetValue().IsSuccess)
+                    {
+                        sapPass = latestPwd.GetValue().Message;
+                    }
+
                     // Define your SAP user credentials
                     var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly);
                     binding.MaxReceivedMessageSize = 2147483647; // Set to 2GB (Max Int32)
@@ -1121,6 +1226,16 @@ namespace MachineSerialPort
                     );
 
                     ResetData();
+                }
+                catch (System.ServiceModel.Security.MessageSecurityException)
+                {
+                    IsSapConnected = false;
+                    await ConfigHelper.ShowSmartDialog(
+                        "InfoTemplate",
+                        "SAP Login Failed: Password may have changed. Please click 'Re-Connect SAP'.",
+                        PackIconKind.CloudAlert,
+                        Brushes.Crimson
+                    );
                 }
                 catch (Exception ex)
                 {
@@ -2149,6 +2264,12 @@ namespace MachineSerialPort
 
             try
             {
+                var latestPwd = _dataService.GetRfcPwd();
+                if (latestPwd.GetValue().IsSuccess)
+                {
+                    sapPass = latestPwd.GetValue().Message;
+                }
+
                 // Define your SAP user credentials
                 var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly);
                 binding.MaxReceivedMessageSize = 2147483647; // Set to 2GB (Max Int32)
@@ -2298,6 +2419,16 @@ namespace MachineSerialPort
                     ErrMsg,
                     PackIconKind.Error,
                     Brushes.DarkOrange
+                );
+            }
+            catch (System.ServiceModel.Security.MessageSecurityException)
+            {
+                IsSapConnected = false;
+                await ConfigHelper.ShowSmartDialog(
+                    "InfoTemplate",
+                    "SAP Login Failed: Password may have changed. Please click 'Re-Connect SAP'.",
+                    PackIconKind.CloudAlert,
+                    Brushes.Crimson
                 );
             }
             catch (Exception ex)

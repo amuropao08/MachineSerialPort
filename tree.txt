@@ -1,0 +1,149 @@
+Folder PATH listing for volume Data
+Volume serial number is F42C-F91B
+D:.
+|   .gitattributes
+|   .gitignore
+|   MachineSerialPort.sln
+|   tree.txt
+|   
++---.github
+|   \---workflows
++---assets
+|   \---temp
+|           
+\---MachineSerialPort
+    |   App.xaml
+    |   App.xaml.cs
+    |   appsettings.json
+    |   AssemblyInfo.cs
+    |   ComboItem.cs
+    |   Constants.cs
+    |   DataService.cs
+    |   DialogData.cs
+    |   FocusExtension.cs
+    |   FormPrintDetail.cs
+    |   FormPrintFooter.cs
+    |   FormPrintHeader.cs
+    |   GeneralSettings.xaml
+    |   GeneralSettings.xaml.cs
+    |   Leather Measure.ico
+    |   LeatherArea.cs
+    |   LoadSessionWindow.xaml
+    |   LoadSessionWindow.xaml.cs
+    |   MachineSerialPort.csproj
+    |   MachineSerialPort.csproj.user
+    |   MainViewModel.cs
+    |   MainWindow.xaml
+    |   MainWindow.xaml.cs
+    |   OTPWindow.xaml
+    |   OTPWindow.xaml.cs
+    |   RecoverySession.cs
+    |   RelayCommand.cs
+    |   RelayCommandObj.cs
+    |   Reprint.xaml
+    |   Reprint.xaml.cs
+    |   ReturnResult.cs
+    |   Settings.cs
+    |   
+    +---bin
+    |                   
+    +---Connected Services
+    |   |   AsyncRelayCommand.cs
+    |   |   
+    |   +---SapChkMsOp
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   +---SapGtHuIf
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   +---SapGtMtClAt
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   +---SapGtPkLb
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   +---SapMigo
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   +---SapOdGrdTt
+    |   |       ConnectedService.json
+    |   |       Reference.cs
+    |   |       
+    |   \---SapRtAct
+    |           ConnectedService.json
+    |           Reference.cs
+    |           
+    +---Converters
+    |       InverseBoolToVisibilityConverter.cs
+    |       PauseColorConverter.cs
+    |       PauseIconConverter.cs
+    |       PauseTextConverter.cs
+    |       TimeSpanToDurationConverter.cs
+    |       
+    +---Databases
+    |   |   HuefulDBDbContext.cs
+    |   |   MaterialInfoDbContext.cs
+    |   |   MeasurementLeatherContext.cs
+    |   |   SapDbContext.cs
+    |   |   
+    |   \---Tables
+    |           material_creation_history.cs
+    |           MsData.cs
+    |           MsMatDoc.cs
+    |           MsSummary.cs
+    |           MstrArticle.cs
+    |           MstrCustomer.cs
+    |           MstrThickness.cs
+    |           PackingRunningNumber.cs
+    |           Rfc_pass.cs
+    |           SavedSession.cs
+    |           
+    +---Helpers
+    |       ConfigHelper.cs
+    |       DigitsOnlyHelper.cs
+    |       ExactLengthHelper.cs
+    |       FocusHelper.cs
+    |       IpValidationHelper.cs
+    |       PrinterHelper.cs
+    |       RawPrinterHelper.cs
+    |       ScrollHelper.cs
+    |       
+    +---Models
+    |       OrderQuantity.cs
+    |       
+    +---obj
+    |                       
+    +---PDF
+    |       DocParameter.cs
+    |       DocumentsA4.cs
+    |       DocumentsA5.cs
+    |       DocumentsPacking.cs
+    |       FailsafeErrorResolver.cs
+    |       Styles.cs
+    |       THSarabunNew Bold.ttf
+    |       THSarabunNew BoldItalic.ttf
+    |       THSarabunNew Italic.ttf
+    |       THSarabunNew.ttf
+    |       
+    +---Properties
+    |   |   Settings.Designer.cs
+    |   |   Settings.settings
+    |   |   
+    |   \---PublishProfiles
+    |           FolderProfile.pubxml
+    |           FolderProfile.pubxml.user
+    |           
+    +---Services
+    |       SapService.cs
+    |       SatoPrinterService.cs
+    |       StickerGDIService.cs
+    |       StickerSBPLService.cs
+    |       
+    \---ViewModels
+            GeneralSettingsViewModel.cs
+            
